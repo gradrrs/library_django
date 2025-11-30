@@ -8,6 +8,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Book, Author
 from .serializers import AuthorSerializer
+from django.http import JsonResponse
+from django.db.models import Q
 
 class BookListView(ListView):
     model = Book
@@ -116,3 +118,48 @@ class AuthorDetailAPI(APIView):
         author = get_object_or_404(Author, id=author_id)
         author.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+
+
+class AuthorListView(ListView):
+    model = Author
+    template_name = 'books/author_list.html'
+    context_object_name = 'authors'
+
+class AuthorCreateView(View):
+    def get(self, request):
+        return render(request, 'books/author_form.html', {
+            'title': 'Добавить автора'
+        })
+
+    def post(self, request):
+        try:
+            author = Author.objects.create(
+                first_name=request.POST['first_name'],
+                last_name=request.POST['last_name'],
+                bio=request.POST.get('bio', ''),
+                birth_date=request.POST.get('birth_date') or None
+            )
+            return redirect('author_list')
+        except Exception as e:
+            return render(request, 'books/author_form.html', {
+                'title': 'Добавить автора',
+                'error': str(e)
+            })
+
+def author_autocomplete(request):
+    query = request.GET.get('q', '')
+    authors = Author.objects.filter(
+        Q(first_name__icontains=query) | Q(last_name__icontains=query)
+    )[:10]
+    
+    authors_data = []
+    for author in authors:
+        authors_data.append({
+            'id': author.id,
+            'full_name': f"{author.first_name} {author.last_name}",
+            'first_name': author.first_name,
+            'last_name': author.last_name
+        })
+    
+    return JsonResponse(authors_data, safe=False)

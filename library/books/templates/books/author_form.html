@@ -1,0 +1,43 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Библиотека{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'books/css/book_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>{{ title }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="first_name">Имя автора:</label>
+            <input type="text" id="first_name" name="first_name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="last_name">Фамилия автора:</label>
+            <input type="text" id="last_name" name="last_name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="birth_date">Дата рождения:</label>
+            <input type="date" id="birth_date" name="birth_date">
+        </div>
+        
+        <div class="form-group">
+            <label for="bio">Биография:</label>
+            <textarea id="bio" name="bio" rows="6" placeholder="Расскажите о авторе..."></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn">💾 Сохранить автора</button>
+            <a href="{% url 'author_list' %}" class="cancel-btn">❌ Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

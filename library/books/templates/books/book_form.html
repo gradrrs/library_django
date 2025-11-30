@@ -1,59 +1,116 @@
 {% extends 'books/base.html' %}
+{% load static %}
 
 {% block title %}{{ title }} - Библиотека{% endblock %}
 
-{% block content %}
-<h1>{{ title }}</h1>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'books/css/book_form.css' %}">
+{% endblock %}
 
-<form method="post">
-    {% csrf_token %}
+{% block content %}
+<div class="form-container">
+    <h1>{{ title }}</h1>
+
+    <form method="post" id="bookForm">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="title">📖 Название книги:</label>
+            <input type="text" id="title" name="title" value="{{ book.title|default:'' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>👤 Автор:</label>
+            <div class="author-fields">
+                <input type="text" id="author_search" placeholder="Начните вводить имя автора..." 
+                       autocomplete="off">
+                <input type="hidden" id="author_id" name="author_id" 
+                       value="{{ book.author.id|default:'' }}">
+            </div>
+            <div id="author_suggestions" class="autocomplete-suggestions" style="display: none;"></div>
+            <a href="{% url 'author_create' %}" target="_blank">Или добавьте нового автора</a>
+        </div>
+        
+        <div class="form-group">
+            <label for="isbn">🔢 ISBN:</label>
+            <input type="text" id="isbn" name="isbn" value="{{ book.isbn|default:'' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="publication_year">📅 Год публикации:</label>
+            <input type="number" id="publication_year" name="publication_year" 
+                   value="{{ book.publication_year|default:'' }}" required min="1000" max="2030">
+        </div>
+        
+        <div class="form-group">
+            <label for="genres">🏷️ Жанры (через запятую):</label>
+            <input type="text" id="genres" name="genres" value="{{ book.genres|default:'' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="co_authors">👥 Соавторы (через запятую):</label>
+            <input type="text" id="co_authors" name="co_authors" value="{{ book.co_authors|default:'' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="summary">📝 Краткое описание:</label>
+            <textarea id="summary" name="summary" rows="6">{{ book.summary|default:'' }}</textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn">💾 Сохранить</button>
+            <a href="{% url 'book_list' %}" class="cancel-btn">❌ Отмена</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const authorSearch = document.getElementById('author_search');
+    const authorId = document.getElementById('author_id');
+    const suggestions = document.getElementById('author_suggestions');
     
-    <div style="margin-bottom: 15px;">
-        <label for="title">Название книги:</label>
-        <input type="text" id="title" name="title" value="{{ book.title|default:'' }}" required style="width: 300px;">
-    </div>
+    {% if book.author %}
+    authorSearch.value = "{{ book.author.first_name }} {{ book.author.last_name }}";
+    {% endif %}
     
-    <div style="margin-bottom: 15px;">
-        <label for="author_first_name">Имя автора:</label>
-        <input type="text" id="author_first_name" name="author_first_name" 
-               value="{{ book.author.first_name|default:'' }}" required style="width: 200px;">
-    </div>
+    authorSearch.addEventListener('input', function() {
+        const query = this.value.trim();
+        
+        if (query.length < 2) {
+            suggestions.style.display = 'none';
+            return;
+        }
+        
+        fetch(`/authors/autocomplete/?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(authors => {
+                suggestions.innerHTML = '';
+                
+                if (authors.length > 0) {
+                    authors.forEach(author => {
+                        const div = document.createElement('div');
+                        div.className = 'autocomplete-suggestion';
+                        div.textContent = author.full_name;
+                        div.addEventListener('click', function() {
+                            authorSearch.value = author.full_name;
+                            authorId.value = author.id;
+                            suggestions.style.display = 'none';
+                        });
+                        suggestions.appendChild(div);
+                    });
+                    suggestions.style.display = 'block';
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            });
+    });
     
-    <div style="margin-bottom: 15px;">
-        <label for="author_last_name">Фамилия автора:</label>
-        <input type="text" id="author_last_name" name="author_last_name" 
-               value="{{ book.author.last_name|default:'' }}" required style="width: 200px;">
-    </div>
-    
-    <div style="margin-bottom: 15px;">
-        <label for="isbn">ISBN:</label>
-        <input type="text" id="isbn" name="isbn" value="{{ book.isbn|default:'' }}" required style="width: 200px;">
-    </div>
-    
-    <div style="margin-bottom: 15px;">
-        <label for="publication_year">Год публикации:</label>
-        <input type="number" id="publication_year" name="publication_year" 
-               value="{{ book.publication_year|default:'' }}" required min="1000" max="2030">
-    </div>
-    
-    <div style="margin-bottom: 15px;">
-        <label for="genres">Жанры (через запятую):</label>
-        <input type="text" id="genres" name="genres" value="{{ book.genres|default:'' }}" required style="width: 300px;">
-    </div>
-    
-    <div style="margin-bottom: 15px;">
-        <label for="co_authors">Соавторы (через запятую):</label>
-        <input type="text" id="co_authors" name="co_authors" value="{{ book.co_authors|default:'' }}" style="width: 300px;">
-    </div>
-    
-    <div style="margin-bottom: 15px;">
-        <label for="summary">Краткое описание:</label><br>
-        <textarea id="summary" name="summary" rows="4" style="width: 500px;">{{ book.summary|default:'' }}</textarea>
-    </div>
-    
-    <div>
-        <button type="submit">Сохранить</button>
-        <a href="{% url 'book_list' %}">Отмена</a>
-    </div>
-</form>
+    document.addEventListener('click', function(e) {
+        if (!authorSearch.contains(e.target) && !suggestions.contains(e.target)) {
+            suggestions.style.display = 'none';
+        }
+    });
+});
+</script>
 {% endblock %}

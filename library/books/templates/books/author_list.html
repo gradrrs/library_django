@@ -1,0 +1,44 @@
+{% extends 'books/base.html' %}
+{% load static %}
+
+{% block title %}Список авторов - Библиотека{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'books/css/book_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="books-header">
+    <h1>👥 Список авторов</h1>
+    <a href="{% url 'author_create' %}" class="btn add-book-btn">➕ Добавить автора</a>
+    <a href="{% url 'book_list' %}" class="btn">📚 К списку книг</a>
+</div>
+
+{% if authors %}
+<table class="books-table">
+    <thead>
+        <tr>
+            <th>Имя</th>
+            <th>Фамилия</th>
+            <th>Дата рождения</th>
+            <th>Биография</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for author in authors %}
+        <tr>
+            <td><strong>{{ author.first_name }}</strong></td>
+            <td><strong>{{ author.last_name }}</strong></td>
+            <td>{{ author.birth_date|default:"-" }}</td>
+            <td>{{ author.bio|truncatewords:20|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="no-books">
+    <h2>👥 Авторы не найдены</h2>
+    <p>Добавьте первого автора</p>
+</div>
+{% endif %}
+{% endblock %}
