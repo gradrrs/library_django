@@ -1,0 +1,59 @@
+{% extends 'books/base.html' %}
+
+{% block title %}{{ title }} - Библиотека{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 15px;">
+        <label for="title">Название книги:</label>
+        <input type="text" id="title" name="title" value="{{ book.title|default:'' }}" required style="width: 300px;">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="author_first_name">Имя автора:</label>
+        <input type="text" id="author_first_name" name="author_first_name" 
+               value="{{ book.author.first_name|default:'' }}" required style="width: 200px;">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="author_last_name">Фамилия автора:</label>
+        <input type="text" id="author_last_name" name="author_last_name" 
+               value="{{ book.author.last_name|default:'' }}" required style="width: 200px;">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="isbn">ISBN:</label>
+        <input type="text" id="isbn" name="isbn" value="{{ book.isbn|default:'' }}" required style="width: 200px;">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="publication_year">Год публикации:</label>
+        <input type="number" id="publication_year" name="publication_year" 
+               value="{{ book.publication_year|default:'' }}" required min="1000" max="2030">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="genres">Жанры (через запятую):</label>
+        <input type="text" id="genres" name="genres" value="{{ book.genres|default:'' }}" required style="width: 300px;">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="co_authors">Соавторы (через запятую):</label>
+        <input type="text" id="co_authors" name="co_authors" value="{{ book.co_authors|default:'' }}" style="width: 300px;">
+    </div>
+    
+    <div style="margin-bottom: 15px;">
+        <label for="summary">Краткое описание:</label><br>
+        <textarea id="summary" name="summary" rows="4" style="width: 500px;">{{ book.summary|default:'' }}</textarea>
+    </div>
+    
+    <div>
+        <button type="submit">Сохранить</button>
+        <a href="{% url 'book_list' %}">Отмена</a>
+    </div>
+</form>
+{% endblock %}

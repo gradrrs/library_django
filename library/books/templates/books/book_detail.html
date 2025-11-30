@@ -1,0 +1,29 @@
+{% extends 'books/base.html' %}
+
+{% block title %}{{ book.title }} - Библиотека{% endblock %}
+
+{% block content %}
+<h1>{{ book.title }}</h1>
+
+<div class="book-details">
+    <p><strong>Автор:</strong> {{ book.author.first_name }} {{ book.author.last_name }}</p>
+    <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+    <p><strong>Год публикации:</strong> {{ book.publication_year }}</p>
+    <p><strong>Жанры:</strong> {{ book.genres }}</p>
+    {% if book.co_authors %}
+    <p><strong>Соавторы:</strong> {{ book.co_authors }}</p>
+    {% endif %}
+    {% if book.summary %}
+    <p><strong>Описание:</strong> {{ book.summary }}</p>
+    {% endif %}
+</div>
+
+<div class="actions">
+    <a href="{% url 'book_list' %}">← Назад к списку</a>
+    <a href="{% url 'book_update' book.id %}">Редактировать</a>
+    <form action="{% url 'book_delete' book.id %}" method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" onclick="return confirm('Удалить книгу?')">Удалить</button>
+    </form>
+</div>
+{% endblock %}
